@@ -153,9 +153,12 @@ details li{margin-bottom:6px}
 .road b{display:block;font:400 27px/1.15 'Instrument Serif',Georgia,serif;margin:3px 0 4px}
 .road li>span:last-child{display:block;color:var(--soft)}
 
-.yt{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid rgba(255,182,211,.45);background:#030820;margin-top:18px;box-shadow:0 24px 50px -24px rgba(255,90,159,.6)}
-.yt>div,.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.yt.fun{margin:34px 0 12px}
+.ytw{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:200px;height:200px;z-index:-3;overflow:hidden;pointer-events:none;border-radius:14px}
+.ytw>div,.ytw iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0}
+.ytw span{display:none}
+.ytw.peek{z-index:45;height:142px;pointer-events:auto;border:1px solid rgba(255,182,211,.6);background:#030820;box-shadow:0 16px 40px -12px rgba(0,0,0,.7)}
+.ytw.peek>div,.ytw.peek iframe{height:113px}
+.ytw.peek span{display:block;position:absolute;left:0;right:0;bottom:0;height:29px;background:rgba(10,20,69,.97);color:var(--pink2);font:600 18px/29px 'Caveat',cursive;text-align:center}
 .letter{position:relative;background:var(--paper);color:var(--pen);border-radius:6px;padding:42px 26px 30px;margin-top:26px;transform:rotate(-.6deg);box-shadow:0 30px 60px -22px rgba(0,0,0,.65);font:500 23px/1.38 'Caveat','Bradley Hand',cursive}
 .letter p{color:var(--pen);margin:0 0 16px}
 .letter::before,.letter::after{content:"";position:absolute;top:-12px;width:90px;height:26px;background:rgba(255,182,211,.8)}
@@ -252,14 +255,6 @@ footer{margin-top:72px;font-size:14px;color:var(--muted)}
         <div><b id="cs">00</b><span>seconds</span></div>
       </div>
       <p class="hand">Lucky world. Luckier me.</p>
-    </div>
-  </section>
-
-  <section class="band" id="song">
-    <div class="narrow">
-      <h2>Our song for tonight</h2>
-      <p>Ek Ajnabee Haseena Se, Kishore Kumar, from Ajanabee (1974). It starts by itself right after Happy Birthday, and keeps playing while you scroll.</p>
-      <div class="yt"><div id="yt-romantic"></div></div>
     </div>
   </section>
 
@@ -393,8 +388,6 @@ footer{margin-top:72px;font-size:14px;color:var(--muted)}
       <h2>Okay, last surprise</h2>
       <p>Volume up. This one’s a party.</p>
       <button class="btn big" id="fire">Light up the sky</button>
-      <div class="yt fun"><div id="yt-fun"></div></div>
-      <p class="small">Yeh Chand Sa Roshan Chehra, Mohammed Rafi, from Kashmir Ki Kali (1964). Shammi Kapoor said it best.</p>
       <footer>Made for Kuhuu on her 23rd birthday, by someone who really, really likes her.</footer>
     </div>
   </section>
@@ -403,19 +396,22 @@ footer{margin-top:72px;font-size:14px;color:var(--muted)}
 <div class="fwt" id="fwt" aria-hidden="true"><b>Happy 23rd,<br>Kuhuu</b></div>
 <div class="now" id="now" aria-live="polite"><i>♪</i>Now playing: <b id="nowT"></b></div>
 <button class="music" id="music" aria-label="Pause music" aria-pressed="true" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3" y="6" width="3" height="13" rx="1.5"/><rect x="8.5" y="3" width="3" height="16" rx="1.5"/><rect x="14" y="8" width="3" height="11" rx="1.5"/><rect x="19.5" y="5" width="3" height="14" rx="1.5"/></g><path class="slash" d="M3 21L21 3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+<div class="ytw" id="w-romantic"><div id="yt-romantic"></div><span>tap to play our song</span></div>
+<div class="ytw" id="w-fun"><div id="yt-fun"></div><span>tap to play</span></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <script>
 {
 /* ===== SONGS =====
    youtube: video IDs (the part after watch?v=), tried in order until one plays. Any version works, covers too.
+   The videos stay hidden; only the sound plays.
    src: optional MP3 backup in the songs folder, used if YouTube can't play.
    start / end: seconds. start jumps to the best part; end:0 plays to the end, otherwise it loops back to start.
    title: the song name shown in the little "Now playing" label.
    If nothing else works, an original instrumental plays, so the page never goes silent. */
 const SONGS={
-  romantic:{youtube:['-b460ecPPTM','aOlxSKaEpi8','gVCd_q3oKyg'],src:'songs/romantic.mp3',start:0,end:0,title:'Ek Ajnabee Haseena Se'},
-  fun:{youtube:['lT_oajh4ttk','VueN49P7JyU','Qu18zE2uoWE'],src:'songs/fun.mp3',start:0,end:0,title:'Yeh Chand Sa Roshan Chehra'}
+  romantic:{youtube:['eRDojLoCDpQ','lBu7VsgBofY','U75YrVwUK_A','-b460ecPPTM'],src:'songs/romantic.mp3',start:0,end:0,title:'Ek Ajnabee Haseena Se'},
+  fun:{youtube:['mKnFLXJwmu4','lT_oajh4ttk','VueN49P7JyU'],src:'songs/fun.mp3',start:24,end:0,title:'Yeh Chand Sa Roshan Chehra'}
 };
 const FALL={romantic:'a little tune for you',fun:'party mode'};
 
@@ -582,7 +578,8 @@ const playing=p=>{try{const s=p.getPlayerState();return s===1||s===3;}catch(e){r
 function fadeYT(p){clearInterval(p._f);let v=100;p._f=setInterval(()=>{v-=14;try{p.setVolume(Math.max(0,v));}catch(e){}if(v<=0){clearInterval(p._f);try{p.pauseVideo();p.setVolume(100);}catch(e){}}},60);}
 function hush(keep){stopSeq();clearTimeout(A.hbT);newMus();for(const j in T){const t=T[j];if(!t.el.paused)fadeEl(t.el,0,900,()=>t.el.pause());if(j!==keep&&t.p&&playing(t.p))fadeYT(t.p);}}
 function silence(){hush(null);}
-function synth(k){T[k].mode='syn';showNow(FALL[k]);startSeq(k==='fun'?party():romance());}
+function peek(k,on){const w=$('#w-'+k);if(w)w.classList.toggle('peek',on);}
+function synth(k){T[k].mode='syn';startSeq(k==='fun'?party():romance());if(T[k].blocked&&T[k].p){peek(k,true);nowEl.classList.remove('show');}else showNow(FALL[k]);}
 function startEl(k){
   const t=T[k];if(!t.ok)return synth(k);
   t.mode='el';const el=t.el;clearInterval(el._f);try{el.volume=0;}catch(e){}
@@ -592,7 +589,7 @@ function startEl(k){
 function playYT(k){
   const t=T[k],p=t.p;t.mode='yt';
   try{clearInterval(p._f);p.unMute();p.setVolume(100);p.playVideo();}catch(e){t.yok=false;return startEl(k);}
-  clearTimeout(t.chk);t.chk=setTimeout(()=>{if(cur!==k||!A.on||t.mode!=='yt'||playing(p))return;t.blocked=true;startEl(k);setTimeout(()=>{if(t.blocked)showNow('tap the video to hear the real song');},2000);},3500);
+  clearTimeout(t.chk);t.chk=setTimeout(()=>{if(cur!==k||!A.on||t.mode!=='yt'||playing(p))return;t.blocked=true;startEl(k);},3500);
 }
 function start(k){
   if(!A.on)return;
@@ -602,14 +599,14 @@ function start(k){
   if(t.yok){if(t.ready)return playYT(k);t.pending=true;clearTimeout(t.pt);t.pt=setTimeout(()=>{if(t.pending&&cur===k){t.pending=false;startEl(k);}},6000);return;}
   startEl(k);
 }
-function go(k){if(cur===k)return;silence();setCur(k);if(k==='hb')showNow('Happy Birthday');start(k);}
+function go(k){if(cur===k)return;silence();for(const j in T)peek(j,false);setCur(k);if(k==='hb')showNow('Happy Birthday');start(k);}
 function musicUI(on){A.on=on;music.classList.toggle('off',!on);music.setAttribute('aria-pressed',String(on));music.setAttribute('aria-label',on?'Pause music':'Play music');}
 function ytState(k,e){
   const t=T[k],cfg=SONGS[k];
   if(e.data===1){
     clearTimeout(t.chk);
     if(cur!==k||t.mode!=='yt'){hush(k);setCur(k);queued=true;t.mode='yt';}
-    t.blocked=false;t.pending=false;root.dataset.el='yt-'+k;
+    t.blocked=false;t.pending=false;peek(k,false);root.dataset.el='yt-'+k;
     if(!A.on)musicUI(true);
     showNow(cfg.title);
   }else if(e.data===0){try{e.target.seekTo(cfg.start||0,true);e.target.playVideo();}catch(err){}}
@@ -653,9 +650,9 @@ function openGift(){
 }
 gate.addEventListener('click',openGift);
 
-/* once she scrolls to the song card, the romantic song takes over (right after Happy Birthday ends) */
+/* once she scrolls past the first screen, the romantic song takes over (right after Happy Birthday ends) */
 const io=new IntersectionObserver(es=>{if(!opened||!es.some(e=>e.isIntersecting))return;io.disconnect();queued=true;if(cur==='lull')go('romantic');},{threshold:.3});
-io.observe($('#song'));
+io.observe($('#count'));
 
 /* tap her name three times */
 let taps=0,tapT=0;
